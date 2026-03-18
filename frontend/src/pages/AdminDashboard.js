@@ -31,21 +31,6 @@ const AdminDashboard = ({ user }) => {
   const [userEntries, setUserEntries] = useState([]);
   const [userLoading, setUserLoading] = useState(false);
 
-  // Format date et heure
-  const formatDateTime = (dateTimeString) => {
-    if (!dateTimeString) return '-';
-    try {
-      const date = new Date(dateTimeString);
-      return date.toLocaleString('fr-FR', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-      });
-    } catch (e) {
-      return dateTimeString;
-    }
-  };
-
   useEffect(() => {
     loadAllEntries();
     loadUsers();
