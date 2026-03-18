@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { createEntry, getUserEntries, getGlobalSummary, getWeeklySummary } from '../utils/api';
 import '../styles/Dashboard.css';
 
@@ -29,23 +29,23 @@ const DashboardPage = ({ user }) => {
     }
   };
 
-  const loadGlobalSummary = async () => {
+  const loadGlobalSummary = useCallback(async () => {
     try {
       // Si l'utilisateur est admin, afficher le bilan global
       // Si l'utilisateur est secretary (user), afficher le bilan de la semaine
-      const response = user?.role === 'admin' 
-        ? await getGlobalSummary() 
+      const response = user?.role === 'admin'
+        ? await getGlobalSummary()
         : await getWeeklySummary();
       setGlobalSummary(response.data);
     } catch (err) {
       console.error('Erreur lors du chargement du bilan:', err);
     }
-  };
+  }, [user?.role]);
 
   useEffect(() => {
     loadEntries();
     loadGlobalSummary();
-  }, [user?.role]);
+  }, [user?.role, loadGlobalSummary]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
