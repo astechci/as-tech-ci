@@ -1,0 +1,22 @@
+# Dépendances (ne jamais envoyer ça sur GitHub)
+node_modules/
+*/node_modules/
+
+# Fichiers d'environnement (contient des secrets)
+.env
+backend/.env
+
+# Base de données locale (ne pas écraser la DB en prod)
+*.db
+*.sqlite
+backend/database.db
+
+# Dossiers de build React
+frontend/build/
+build/
+
+# Logs et fichiers système
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
