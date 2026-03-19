@@ -8,7 +8,7 @@ const FinancialSummary = ({ data }) => {
     let totalExpense = 0;
 
     data.forEach((entry) => {
-      if (entry.entry_type === 'entrée') {
+      if (entry.entry_type === 'entrée' || entry.entry_type === 'wifi') {
         totalIncome += entry.amount;
       } else if (entry.entry_type === 'sortie') {
         totalExpense += entry.amount;
@@ -158,7 +158,7 @@ const ReportsPage = () => {
                         <td>{entry.username}</td>
                         <td>{entry.entry_date}</td>
                         <td>
-                          <span className={`badge ${entry.entry_type === 'entrée' ? 'success' : 'danger'}`}>
+                          <span className={`badge ${['entrée', 'wifi'].includes(entry.entry_type) ? 'success' : 'danger'}`}>
                             {entry.entry_type}
                           </span>
                         </td>
@@ -241,7 +241,7 @@ const ReportsPage = () => {
                         <td>{entry.username}</td>
                         <td>{entry.entry_date}</td>
                         <td>
-                          <span className={`badge ${entry.entry_type === 'entrée' ? 'success' : 'danger'}`}>
+                          <span className={`badge ${['entrée', 'wifi'].includes(entry.entry_type) ? 'success' : 'danger'}`}>
                             {entry.entry_type}
                           </span>
                         </td>

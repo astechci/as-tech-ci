@@ -91,7 +91,7 @@ router.get('/export/excel', authenticateToken, authorizeRole(['admin']), (req, r
         let totalExpense = 0;
         
         rows.forEach((row) => {
-          if (row.entry_type === 'entrée') {
+          if (row.entry_type === 'entrée' || row.entry_type === 'wifi') {
             totalIncome += row.amount;
           } else if (row.entry_type === 'sortie') {
             totalExpense += row.amount;
@@ -168,7 +168,7 @@ router.get('/export/pdf', authenticateToken, authorizeRole(['admin']), (req, res
       let totalExpense = 0;
       
       rows.forEach((row) => {
-        if (row.entry_type === 'entrée') {
+        if (row.entry_type === 'entrée' || row.entry_type === 'wifi') {
           totalIncome += row.amount;
         } else if (row.entry_type === 'sortie') {
           totalExpense += row.amount;
@@ -242,7 +242,7 @@ router.get('/export/pdf', authenticateToken, authorizeRole(['admin']), (req, res
           y = 50;
         }
         doc.fontSize(9).font('Helvetica');
-        const typeColor = row.entry_type === 'entrée' ? '#4caf50' : '#f44336';
+        const typeColor = (row.entry_type === 'entrée' || row.entry_type === 'wifi') ? '#4caf50' : '#f44336';
         doc.fillColor(typeColor).text(`${row.entry_type.toUpperCase().padEnd(10)}`, 50, y, { width: 60 });
         doc.fillColor('black').text(`${row.username}`, 110, y, { width: 80 });
         doc.text(`${row.entry_date}`, 190, y, { width: 70 });

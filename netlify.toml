@@ -1,0 +1,13 @@
+[build]
+  # Dossier où se trouve le projet React
+  base = "frontend"
+  # Dossier généré par React après le build
+  publish = "build"
+  # Commande pour installer et construire
+  command = "npm install && npm run build"
+
+# Règle de redirection pour React Router (SPA)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

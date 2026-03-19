@@ -66,7 +66,7 @@ router.get('/', authenticateToken, (req, res) => {
 router.get('/summary/global', authenticateToken, (req, res) => {
   db.get(
     `SELECT 
-      SUM(CASE WHEN entry_type = 'entrée' THEN amount ELSE 0 END) as total_entrees,
+      SUM(CASE WHEN entry_type IN ('entrée', 'wifi') THEN amount ELSE 0 END) as total_entrees,
       SUM(CASE WHEN entry_type = 'sortie' THEN amount ELSE 0 END) as total_sorties,
       COUNT(*) as nombre_entrees
     FROM entries`,
@@ -99,7 +99,7 @@ router.get('/summary/week', authenticateToken, (req, res) => {
 
   db.get(
     `SELECT 
-      SUM(CASE WHEN entry_type = 'entrée' THEN amount ELSE 0 END) as total_entrees,
+      SUM(CASE WHEN entry_type IN ('entrée', 'wifi') THEN amount ELSE 0 END) as total_entrees,
       SUM(CASE WHEN entry_type = 'sortie' THEN amount ELSE 0 END) as total_sorties,
       COUNT(*) as nombre_entrees
     FROM entries
@@ -172,7 +172,7 @@ router.get('/export/user/:userId/excel', authenticateToken, authorizeRole(['admi
           let totalExpense = 0;
           
           rows.forEach((row) => {
-            if (row.entry_type === 'entrée') {
+            if (row.entry_type === 'entrée' || row.entry_type === 'wifi') {
               totalIncome += row.amount;
             } else if (row.entry_type === 'sortie') {
               totalExpense += row.amount;
@@ -250,7 +250,7 @@ router.get('/export/user/:userId/pdf', authenticateToken, authorizeRole(['admin'
         let totalExpense = 0;
         
         rows.forEach((row) => {
-          if (row.entry_type === 'entrée') {
+          if (row.entry_type === 'entrée' || row.entry_type === 'wifi') {
             totalIncome += row.amount;
           } else if (row.entry_type === 'sortie') {
             totalExpense += row.amount;
@@ -321,7 +321,7 @@ router.get('/export/user/:userId/pdf', authenticateToken, authorizeRole(['admin'
               y = 50;
             }
             doc.fillColor('#000000').fontSize(9).font('Helvetica');
-            const typeColor = row.entry_type === 'entrée' ? '#4caf50' : '#f44336';
+            const typeColor = (row.entry_type === 'entrée' || row.entry_type === 'wifi') ? '#4caf50' : '#f44336';
             doc.fillColor(typeColor).text(`${row.entry_type.toUpperCase()}`, 50, y, { width: 70 });
             doc.fillColor('#000000').text(`${row.entry_date}`, 120, y, { width: 70 });
             doc.text(`${row.amount.toFixed(2)} FCFA`, 190, y, { width: 120 }, { align: 'right' });
@@ -363,7 +363,7 @@ router.get('/export/my-entries/excel', authenticateToken, (req, res) => {
         let totalExpense = 0;
         
         rows.forEach((row) => {
-          if (row.entry_type === 'entrée') {
+          if (row.entry_type === 'entrée' || row.entry_type === 'wifi') {
             totalIncome += row.amount;
           } else if (row.entry_type === 'sortie') {
             totalExpense += row.amount;
@@ -433,7 +433,7 @@ router.get('/export/my-entries/pdf', authenticateToken, (req, res) => {
       let totalExpense = 0;
       
       rows.forEach((row) => {
-        if (row.entry_type === 'entrée') {
+        if (row.entry_type === 'entrée' || row.entry_type === 'wifi') {
           totalIncome += row.amount;
         } else if (row.entry_type === 'sortie') {
           totalExpense += row.amount;
@@ -499,7 +499,7 @@ router.get('/export/my-entries/pdf', authenticateToken, (req, res) => {
             y = 50;
           }
           doc.fillColor('#000000').fontSize(9).font('Helvetica');
-          const typeColor = row.entry_type === 'entrée' ? '#4caf50' : '#f44336';
+          const typeColor = (row.entry_type === 'entrée' || row.entry_type === 'wifi') ? '#4caf50' : '#f44336';
           doc.fillColor(typeColor).text(`${row.entry_type.toUpperCase()}`, 50, y, { width: 70 });
           doc.fillColor('#000000').text(`${row.entry_date}`, 120, y, { width: 70 });
           doc.text(`${row.amount.toFixed(2)} FCFA`, 190, y, { width: 120 }, { align: 'right' });
@@ -517,24 +517,25 @@ router.get('/export/my-entries/pdf', authenticateToken, (req, res) => {
 // Export ALL ENTRIES to Excel
 router.get('/export/all/excel', authenticateToken, authorizeRole(['admin']), (req, res) => {
   const { startDate, endDate } = req.query;
+  const params = [];
   
   let query = `SELECT u.username, e.entry_date, e.entry_type, e.amount, e.description, e.comments
     FROM entries e
-    JOIN users u ON e.user_id = u.id`;
+    JOIN users u ON e.user_id = u.id
+    WHERE 1=1`;
   
-  if (startDate || endDate) {
-    query += ' WHERE 1=1';
-    if (startDate) {
-      query += ` AND e.entry_date >= '${startDate}'`;
-    }
-    if (endDate) {
-      query += ` AND e.entry_date <= '${endDate}'`;
-    }
+  if (startDate) {
+    query += ' AND e.entry_date >= ?';
+    params.push(startDate);
+  }
+  if (endDate) {
+    query += ' AND e.entry_date <= ?';
+    params.push(endDate);
   }
   
   query += ' ORDER BY e.entry_date DESC';
   
-  db.all(query, (err, rows) => {
+  db.all(query, params, (err, rows) => {
       if (err) {
         return res.status(500).json({ error: 'Erreur serveur' });
       }
@@ -545,7 +546,7 @@ router.get('/export/all/excel', authenticateToken, authorizeRole(['admin']), (re
         let totalExpense = 0;
         
         rows.forEach((row) => {
-          if (row.entry_type === 'entrée') {
+          if (row.entry_type === 'entrée' || row.entry_type === 'wifi') {
             totalIncome += row.amount;
           } else if (row.entry_type === 'sortie') {
             totalExpense += row.amount;
@@ -607,24 +608,25 @@ router.get('/export/all/excel', authenticateToken, authorizeRole(['admin']), (re
 // Export ALL ENTRIES to PDF
 router.get('/export/all/pdf', authenticateToken, authorizeRole(['admin']), (req, res) => {
   const { startDate, endDate } = req.query;
+  const params = [];
   
   let query = `SELECT u.username, e.entry_date, e.entry_type, e.amount, e.description
     FROM entries e
-    JOIN users u ON e.user_id = u.id`;
+    JOIN users u ON e.user_id = u.id
+    WHERE 1=1`;
   
-  if (startDate || endDate) {
-    query += ' WHERE 1=1';
-    if (startDate) {
-      query += ` AND e.entry_date >= '${startDate}'`;
-    }
-    if (endDate) {
-      query += ` AND e.entry_date <= '${endDate}'`;
-    }
+  if (startDate) {
+    query += ' AND e.entry_date >= ?';
+    params.push(startDate);
+  }
+  if (endDate) {
+    query += ' AND e.entry_date <= ?';
+    params.push(endDate);
   }
   
   query += ' ORDER BY e.entry_date DESC';
   
-  db.all(query, (err, rows) => {
+  db.all(query, params, (err, rows) => {
       if (err) {
         return res.status(500).json({ error: 'Erreur serveur' });
       }
@@ -634,7 +636,7 @@ router.get('/export/all/pdf', authenticateToken, authorizeRole(['admin']), (req,
       let totalExpense = 0;
       
       rows.forEach((row) => {
-        if (row.entry_type === 'entrée') {
+        if (row.entry_type === 'entrée' || row.entry_type === 'wifi') {
           totalIncome += row.amount;
         } else if (row.entry_type === 'sortie') {
           totalExpense += row.amount;
@@ -718,7 +720,7 @@ router.get('/export/all/pdf', authenticateToken, authorizeRole(['admin']), (req,
             y = 50;
           }
           doc.fillColor('#000000').fontSize(9).font('Helvetica');
-          const typeColor = row.entry_type === 'entrée' ? '#4caf50' : '#f44336';
+          const typeColor = (row.entry_type === 'entrée' || row.entry_type === 'wifi') ? '#4caf50' : '#f44336';
           doc.fillColor(typeColor).text(`${row.entry_type.toUpperCase()}`, 50, y, { width: 70 });
           doc.fillColor('#000000').text(`${row.username}`, 120, y, { width: 100 });
           doc.text(`${row.entry_date}`, 220, y, { width: 70 });
@@ -770,7 +772,7 @@ router.get('/user/:userId/summary', authenticateToken, authorizeRole(['admin']),
 
   db.get(
     `SELECT 
-      SUM(CASE WHEN entry_type = 'entrée' THEN amount ELSE 0 END) as total_entrees,
+      SUM(CASE WHEN entry_type IN ('entrée', 'wifi') THEN amount ELSE 0 END) as total_entrees,
       SUM(CASE WHEN entry_type = 'sortie' THEN amount ELSE 0 END) as total_sorties,
       COUNT(*) as nombre_entrees
     FROM entries

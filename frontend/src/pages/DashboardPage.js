@@ -161,6 +161,7 @@ const DashboardPage = ({ user }) => {
                   required
                 >
                   <option value="entrée">Entrée</option>
+                  <option value="wifi">Wifi</option>
                   <option value="sortie">Sortie</option>
                 </select>
               </div>
@@ -228,7 +229,7 @@ const DashboardPage = ({ user }) => {
                   <tr key={entry.id}>
                     <td>{entry.entry_date}</td>
                     <td>
-                      <span className={`badge ${entry.entry_type === 'entrée' ? 'success' : 'danger'}`}>
+                      <span className={`badge ${['entrée', 'wifi'].includes(entry.entry_type) ? 'success' : 'danger'}`}>
                         {entry.entry_type}
                       </span>
                     </td>
